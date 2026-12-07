@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✊✋✌️ 冒險者猜拳終極大對決</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
+
+  :root {
+    --bg: #1A1B26;
+    --panel: #24283B;
+    --accent: #7AA2F7;
+    --gold: #E0AF68;
+    --green: #9ECE6A;
+    --red: #F7768E;
+    --text: #C0CAF5;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Noto Sans TC', sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 20px;
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .container {
+    background: var(--panel);
+    max-width: 520px;
+    width: 100%;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    border: 2px solid #414868;
+    text-align: center;
+  }
+
+  h1 {
+    margin-top: 0;
+    color: var(--gold);
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+  }
+
+  /* 登入畫面樣式 */
+  .input-group {
+    text-align: left;
+    margin-bottom: 15px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.95rem;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid #414868;
+    background: #1A1B26;
+    color: white;
+    font-size: 1rem;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+  }
+
+  .start-btn, .restart-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #7AA2F7, #BB9AF7);
+    color: #1A1B26;
+    font-size: 1.1rem;
+    font-weight: 900;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: transform 0.1s;
+  }
+
+  .start-btn:active, .restart-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* 遊戲主畫面樣式 */
+  .hidden { display: none; }
+
+  .broadcast-box {
+    background: #1A1B26;
+    border-left: 4px solid var(--gold);
+    padding: 12px;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 15px;
+  }
+
+  .highlight { color: var(--gold); font-weight: 700; }
+
+  .scoreboard {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: #1F2335;
+    padding: 12px;
+    border-radius: 14px;
+    margin-bottom: 15px;
+    border: 1px solid #414868;
+  }
+
+  .score-box { text-align: center; }
+  .score-num { font-size: 1.8rem; font-weight: 900; color: var(--green); }
+  .score-num.cpu { color: var(--red); }
+
+  .arena {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin: 20px 0;
+  }
+
+  .fighter {
+    width: 40%;
+    background: #1A1B26;
+    padding: 15px 10px;
+    border-radius: 16px;
+    border: 2px solid #414868;
+  }
+
+  .hand-icon {
+    font-size: 3.5rem;
+    margin: 10px 0;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .choices {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin: 15px 0;
+  }
+
+  .choice-btn {
+    flex: 1;
+    padding: 12px 5px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border-radius: 12px;
+    border: 2px solid #565F89;
+    background: #292E42;
+    color: white;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: #3B4261;
+    transform: translateY(-2px);
+  }
+
+  .choice-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .log-box {
+    background: #1A1B26;
+    border-radius: 10px;
+    padding: 12px;
+    height: 110px;
+    overflow-y: auto;
+    text-align: left;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    border: 1px solid #414868;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>✊✋✌️ 剪刀石頭布 終極大對決</h1>
+
+  <!-- 1. 冒險者登入畫面 -->
+  <div id="login-screen">
+    <p style="font-size: 0.9rem; color: #9AA5CE;">先獲得 <b>3 勝</b> 的一方就是最終贏家！</p>
+    <div class="input-group">
+      <label>請輸入你的冒險者名字：</label>
+      <input type="text" id="player-name" placeholder="例如：勇者小明" maxlength="12">
+    </div>
+    <div class="input-group">
+      <label>請選擇你的使用裝備：</label>
+      <input type="text" id="player-equip" placeholder="例如：黃金鍵盤、魔法魔杖" maxlength="15">
+    </div>
+    <button class="start-btn" onclick="startGame()">⚔️ 裝備完成，開始挑戰！</button>
+  </div>
+
+  <!-- 2. 戰鬥主畫面 -->
+  <div id="game-screen" class="hidden">
+    <div class="broadcast-box" id="broadcast-msg"></div>
+
+    <div class="scoreboard">
+      <div class="score-box">
+        <div style="font-size: 0.85rem;">你 (<span id="disp-name"></span>)</div>
+        <div class="score-num" id="p-score">0</div>
+      </div>
+      <div style="text-align: center;">
+        <div style="font-size: 0.8rem; color: #9AA5CE;">目前回合</div>
+        <div style="font-weight: 900; color: var(--gold); font-size: 1.1rem;" id="round-text">第 1 回合</div>
+      </div>
+      <div class="score-box">
+        <div style="font-size: 0.85rem;">🤖 電腦魔王</div>
+        <div class="score-num cpu" id="c-score">0</div>
+      </div>
+    </div>
+
+    <div class="arena">
+      <div class="fighter">
+        <div style="font-size: 0.85rem; color: var(--accent);">你的出拳</div>
+        <div class="hand-icon" id="p-hand">❓</div>
+        <div id="p-choice-text" style="font-weight: 700;">等待出拳</div>
+      </div>
+      <div style="font-weight: 900; color: var(--gold); font-size: 1.3rem;">VS</div>
+      <div class="fighter">
+        <div style="font-size: 0.85rem; color: var(--red);">電腦出拳</div>
+        <div class="hand-icon" id="c-hand">❓</div>
+        <div id="c-choice-text" style="font-weight: 700;">準備中</div>
+      </div>
+    </div>
+
+    <div class="choices" id="choice-buttons">
+      <button class="choice-btn" onclick="playRound('剪刀')">✌️ 剪刀</button>
+      <button class="choice-btn" onclick="playRound('石頭')">✊ 石頭</button>
+      <button class="choice-btn" onclick="playRound('布')">✋ 布</button>
+    </div>
+
+    <div class="log-box" id="log-box"></div>
+
+    <button class="restart-btn hidden" id="restart-btn" onclick="location.reload()">🔄 再挑戰一次</button>
+  </div>
+</div>
+
+<script>
+  let playerWins = 0;
+  let computerWins = 0;
+  let roundNum = 1;
+  let pName = "";
+  let pEquip = "";
+
+  const icons = { "剪刀": "✌️", "石頭": "✊", "布": "✋" };
+  const options = ["剪刀", "石頭", "布"];
+
+  // 1. 冒險者登入邏輯
+  function startGame() {
+    const nameInput = document.getElementById("player-name").value.trim();
+    const equipInput = document.getElementById("player-equip").value.trim();
+
+    pName = nameInput || "無名冒險者";
+    pEquip = equipInput || "新手木劍";
+
+    document.getElementById("login-screen").classList.add("hidden");
+    document.getElementById("game-screen").classList.remove("hidden");
+
+    document.getElementById("disp-name").innerText = pName;
+    document.getElementById("broadcast-msg").innerHTML = `
+      📢 <b>=== 系統廣播 ===</b><br>
+      歡迎勇敢的冒險者 <span class="highlight">【${pName}】</span>！<br>
+      你已經裝備了 <span class="highlight">【${pEquip}】</span>，準備好迎接【猜拳】挑戰！
+    `;
+    addLog("⚔️ 戰鬥開始！請點擊上方按鈕選擇你要出的拳。");
+  }
+
+  // 2. 進行回合與勝負判斷
+  function playRound(playerChoice) {
+    if (playerWins >= 3 || computerWins >= 3) return;
+
+    // 電腦隨機出拳
+    const computerChoice = options[Math.floor(Math.random() * options.length)];
+
+    // 更新畫面手勢
+    document.getElementById("p-hand").innerText = icons[playerChoice];
+    document.getElementById("p-choice-text").innerText = playerChoice;
+    document.getElementById("c-hand").innerText = icons[computerChoice];
+    document.getElementById("c-choice-text").innerText = computerChoice;
+
+    let resultMsg = "";
+
+    // 勝負判斷 (對應 Python 的 if / elif / else)
+    if (playerChoice === computerChoice) {
+      resultMsg = `🤝 <b>第 ${roundNum} 回合平手！</b> 雙方都出了${playerChoice}，沒有人得分。`;
+    } else if (
+      (playerChoice === "剪刀" && computerChoice === "布") ||
+      (playerChoice === "石頭" && computerChoice === "剪刀") ||
+      (playerChoice === "布" && computerChoice === "石頭")
+    ) {
+      playerWins++;
+      resultMsg = `🎉 <b>第 ${roundNum} 回合你贏了！</b> 你的【${pEquip}】發威，${playerChoice}擊敗了${computerChoice}！`;
+    } else {
+      computerWins++;
+      resultMsg = `💥 <b>第 ${roundNum} 回合電腦贏了！</b> 電腦的${computerChoice}擊敗了你的${playerChoice}！`;
+    }
+
+    addLog(resultMsg);
+
+    // 更新分數板
+    document.getElementById("p-score").innerText = playerWins;
+    document.getElementById("c-score").innerText = computerWins;
+
+    // 檢查是否有人達到 3 勝 (對應 Python 的 while 結束條件)
+    if (playerWins === 3 || computerWins === 3) {
+      endGame();
+    } else {
+      roundNum++;
+      document.getElementById("round-text").innerText = `第 ${roundNum} 回合`;
+    }
+  }
+
+  // 3. 最終結算
+  function endGame() {
+    const btns = document.querySelectorAll(".choice-btn");
+    btns.forEach(btn => btn.disabled = true);
+
+    if (playerWins === 3) {
+      addLog(`🏆 <b>=== 最終結果 === 恭喜【${pName}】以 ${playerWins} : ${computerWins} 擊敗了電腦，成為剪刀石頭布大師！</b>`);
+    } else {
+      addLog(`💻 <b>=== 最終結果 === 很可惜，電腦以 ${computerWins} : ${playerWins} 獲得了最終勝利，下次再來挑戰吧！</b>`);
+    }
+
+    document.getElementById("restart-btn").classList.remove("hidden");
+  }
+
+  function addLog(text) {
+    const box = document.getElementById("log-box");
+    box.innerHTML = `<div>${text}</div>` + box.innerHTML;
+  }
+</script>
+
+</body>
+</html>
